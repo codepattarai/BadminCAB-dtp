@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BadminCAB Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .demo-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .demo-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .demo-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .demo-header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            margin-top: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #28a745;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .demo-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover {
+            background: #e9ecef;
+        }
+
+        .nav-item.active {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .nav-item .status {
+            margin-left: auto;
+            font-size: 18px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .step-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-header {
+            margin-bottom: 30px;
+        }
+
+        .step-header h2 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .step-header p {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .feature-card .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .screenshot {
+            background: #e9ecef;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screenshot::before {
+            content: '🖼️ Screenshot Preview';
+            display: block;
+            color: #6c757d;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .screenshot-placeholder {
+            background: white;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 60px 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .info-box h4 {
+            color: #0066cc;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .info-box p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .success-box h4 {
+            color: #155724;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .code-box {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+
+        .step-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            padding: 15px 15px 15px 60px;
+            margin: 15px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .step-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .completion-banner {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .completion-banner h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .completion-banner p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .interactive-demo {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .demo-display {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .demo-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 200px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🏸 BadminCAB Interactive Demo</h1>
+            <p>Explore all features with step-by-step guidance</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+        </div>
+
+        <div class="demo-content">
+            <div class="sidebar">
+                <div class="nav-item active" data-step="0">
+                    <span class="icon">🏠</span>
+                    <span>Welcome</span>
+                    <span class="status">✓</span>
+                </div>
+                <div class="nav-item" data-step="1">
+                    <span class="icon">🔑</span>
+                    <span>License Activation</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="2">
+                    <span class="icon">⚙️</span>
+                    <span>Match Settings</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="3">
+                    <span class="icon">👥</span>
+                    <span>Player Management</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="4">
+                    <span class="icon">🎯</span>
+                    <span>Court Assignment</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="5">
+                    <span class="icon">⏱️</span>
+                    <span>Timer Functions</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="6">
+                    <span class="icon">✋</span>
+                    <span>Manual Assignment</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="7">
+                    <span class="icon">📊</span>
+                    <span>Reports & Analytics</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="8">
+                    <span class="icon">🎓</span>
+                    <span>Best Practices</span>
+                    <span class="status"></span>
+                </div>
+                <div class="nav-item" data-step="9">
+                    <span class="icon">🎉</span>
+                    <span>Complete!</span>
+                    <span class="status"></span>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- Step 0: Welcome -->
+                <div class="step-content active" id="step-0">
+                    <div class="step-header">
+                        <h2>Welcome to BadminCAB! 🏸</h2>
+                        <p>Your professional badminton court allocation system</p>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="icon">🎯</div>
+                            <h3>Auto Assignment</h3>
+                            <p>Smart algorithm ensures fair rotation and equal play time for all players</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">🤝</div>
+                            <h3>Player Pairing</h3>
+                            <p>Keep doubles partners together with intelligent pairing system</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">⏱️</div>
+                            <h3>Timer System</h3>
+                            <p>Automatic round progression with customizable match and break durations</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">📊</div>
+                            <h3>Financial Reports</h3>
+                            <p>Track costs, generate invoices, and manage player payments effortlessly</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>📘 What You'll Learn</h4>
+                        <p>This interactive demo will guide you through all major features of BadminCAB. Click through each section in the sidebar to explore different capabilities, see examples, and learn best practices.</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="nextStep()">
+                            Get Started →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 1: License Activation -->
+                <div class="step-content" id="step-1">
+                    <div class="step-header">
+                        <h2>🔑 License Activation</h2>
+                        <p>Activate your trial or full license to unlock BadminCAB</p>
+                    </div>
+
+                    <div class="screenshot">
+                        <div class="screenshot-placeholder">
+                            <h3>License Activation Screen</h3>
+                            <p>Machine ID: AB1234567890CDEF</p>
+                            <p style="margin-top: 15px;">Enter your license key to activate</p>
+                        </div>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Note Your Machine ID</strong><br>Find it displayed on the license page - you'll need this for full license purchase</li>
+                        <li><strong>Trial License</strong><br>Enter <code>TRIAL-2025-BADMINCAB</code> for 30-day trial (50 players, 10 courts)</li>
+                        <li><strong>Full License</strong><br>Send Machine ID to BadmiPorul, receive token, and paste entire token to activate</li>
+                        <li><strong>Click Activate</strong><br>Your license will be validated and stored securely</li>
+                    </ul>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Important</h4>
+                        <p>Trial licenses can only be used once per machine. After expiration, you'll need to purchase a full license. Licenses are tied to your specific hardware.</p>
+                    </div>
+
+                    <table class="comparison-table">
+                        <tr>
+                            <th>Feature</th>
+                            <th>Trial License</th>
+                            <th>Full License</th>
+                        </tr>
+                        <tr>
+                            <td>Duration</td>
+                            <td>30 days</td>
+                            <td>Custom (typically 365 days)</td>
+                        </tr>
+                        <tr>
+                            <td>Max Players</td>
+                            <td>50</td>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <td>Max Courts</td>
+                            <td>10</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>All Features</td>
+                            <td>✓ Yes</td>
+                            <td>✓ Yes</td>
+                        </tr>
+                    </table>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Match Settings -->
+                <div class="step-content" id="step-2">
+                    <div class="step-header">
+                        <h2>⚙️ Match Settings Configuration</h2>
+                        <p>Configure your session parameters for optimal play</p>
+                    </div>
+
+                    <div class="interactive-demo">
+                        <h3>Try It: Configure Match Settings</h3>
+                        <div class="demo-controls">
+                            <select id="demo-mode" style="padding: 10px; border-radius: 5px; border: 1px solid #dee2e6;">
+                                <option value="doubles">Doubles Mode</option>
+                                <option value="teams">Teams Mode</option>
+                            </select>
+                            <input type="text" id="demo-courts" placeholder="Court Numbers (e.g., 7, 9, 10)" style="padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; flex: 1; min-width: 200px;">
+                            <input type="number" id="demo-duration" placeholder="Match Duration (min)" value="10" style="padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; width: 150px;">
+                            <button class="btn btn-success" onclick="applySettings()">Apply Settings</button>
+                        </div>
+                        <div class="demo-display" id="settings-display">
+                            <p>Configure your settings above and click Apply</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>🎮 Play Modes</h4>
+                        <p><strong>Doubles Mode:</strong> 4 players per court, supports player pairing for fixed partnerships<br>
+                        <strong>Teams Mode:</strong> 2 teams per court, ideal for competitive team play</p>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Select Play Mode</strong><br>Choose between Doubles (individual players) or Teams (pre-formed teams)</li>
+                        <li><strong>Enter Court Numbers</strong><br>Comma-separated list like "7, 9, 10" for the courts you'll use</li>
+                        <li><strong>Set Match Duration</strong><br>Recommended 10-15 minutes per round</li>
+                        <li><strong>Set Break Duration</strong><br>Time between rounds for players to prepare (20-30 seconds typical)</li>
+                    </ul>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Player Management -->
+                <div class="step-content" id="step-3">
+                    <div class="step-header">
+                        <h2>👥 Player Management</h2>
+                        <p>Add players and create fixed doubles partnerships</p>
+                    </div>
+
+                    <div class="screenshot">
+                        <div class="screenshot-placeholder">
+                            <h3>Players List</h3>
+                            <div style="text-align: left; max-width: 400px; margin: 20px auto;">
+                                <p>Satheesh-1, full</p>
+                                <p>Stanley-1, full</p>
+                                <p>Seeni-2, casual</p>
+                                <p>Santhosh-2, casual</p>
+                                <p>Surya, full</p>
+                                <p>Jennifer, casual</p>
+                            </div>
+                            <p style="margin-top: 15px; font-style: italic;">Format: PlayerName-PairNumber, PlayerType</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>🤝 Player Pairing Feature</h4>
+                        <p>Add a pair number after player names (e.g., <code>John-1, Jane-1</code>) to create fixed doubles partnerships. Paired players will:</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Always play together on the same court</li>
+                            <li>Rotate together through rest cycles</li>
+                            <li>Be shown in orange with a pair badge</li>
+                            <li>Cannot be separated during auto-assignment</li>
+                        </ul>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Open Player Editor</strong><br>Click Settings → Edit Players List</li>
+                        <li><strong>Add Players</strong><br>Format: <code>PlayerName, PlayerType</code> or <code>PlayerName-PairNum, PlayerType</code></li>
+                        <li><strong>Set Player Types</strong><br><em>full</em> = Full member (shares costs), <em>casual</em> = Casual player (fixed charge)</li>
+                        <li><strong>Create Pairs (Optional)</strong><br>Use same pair number for partners: <code>Alice-1, full</code> and <code>Bob-1, full</code></li>
+                        <li><strong>Save Changes</strong><br>Click Save to update the player list</li>
+                    </ul>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Pairing Rules</h4>
+                        <p>Each pair must have exactly 2 players with the same pair number. Invalid pairs (1 or 3+ players) will be treated as singles.</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Court Assignment -->
+                <div class="step-content" id="step-4">
+                    <div class="step-header">
+                        <h2>🎯 Court Assignment</h2>
+                        <p>Automatically assign players to courts with fair rotation</p>
+                    </div>
+
+                    <div class="interactive-demo">
+                        <h3>Try It: Auto Assignment Simulation</h3>
+                        <div class="demo-controls">
+                            <button class="btn btn-primary" onclick="simulateAssignment()">🎲 Run Assignment</button>
+                            <button class="btn btn-secondary" onclick="clearAssignment()">Clear</button>
+                        </div>
+                        <div class="demo-display" id="assignment-display">
+                            <p>Click "Run Assignment" to see how players are distributed</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>🧮 Fair Rotation Algorithm</h4>
+                        <p>BadminCAB's smart algorithm ensures:</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Players who rested recently get priority for next round</li>
+                            <li>Everyone gets equal playing time over multiple rounds</li>
+                            <li>Paired players stay together on the same court</li>
+                            <li>No player sits out more than necessary</li>
+                        </ul>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Select Players</strong><br>Click "Select Players" and choose who's playing today</li>
+                        <li><strong>Click Auto Assign</strong><br>System distributes players fairly across all courts</li>
+                        <li><strong>Review Assignments</strong><br>Check court assignments and resting players</li>
+                        <li><strong>Timer Starts</strong><br>Round begins automatically with countdown</li>
+                    </ul>
+
+                    <div class="success-box">
+                        <h4>✅ What Happens Next</h4>
+                        <p>When the timer expires, the system automatically generates new assignments for the next round, ensuring continued fair rotation. Players rest in turn, and paired players move together.</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Timer Functions -->
+                <div class="step-content" id="step-5">
+                    <div class="step-header">
+                        <h2>⏱️ Timer Functions</h2>
+                        <p>Manage match timing and automatic progression</p>
+                    </div>
+
+                    <div class="interactive-demo">
+                        <h3>Try It: Timer Simulation</h3>
+                        <div class="demo-controls">
+                            <button class="btn btn-success" onclick="startTimer()">▶️ Start</button>
+                            <button class="btn btn-secondary" onclick="pauseTimer()">⏸ Pause</button>
+                            <button class="btn btn-secondary" onclick="resetTimer()">🔄 Reset</button>
+                        </div>
+                        <div class="demo-display" id="timer-display">
+                            <div style="font-size: 48px; font-weight: bold; color: #667eea;">10:00</div>
+                            <div style="margin-top: 10px; width: 100%; max-width: 400px;">
+                                <div style="background: #e9ecef; height: 20px; border-radius: 10px; overflow: hidden;">
+                                    <div id="timer-progress" style="background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; width: 0%; transition: width 1s linear;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Start Timer</strong><br>Click ▶️ to begin countdown for the current round</li>
+                        <li><strong>Pause if Needed</strong><br>Use ⏸ for breaks or interruptions, resume with ▶️</li>
+                        <li><strong>Reset Timer</strong><br>🔄 resets to full match duration without changing assignments</li>
+                        <li><strong>Automatic Progression</strong><br>When timer reaches 0:00, beep sounds, break period starts, new assignments generate</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4>🔄 Continuous Play Mode</h4>
+                        <p>After each round completes, the system automatically:</p>
+                        <ol style="margin-top: 10px; margin-left: 20px;">
+                            <li>Plays a beep sound alert</li>
+                            <li>Shows "Time's Up!" message</li>
+                            <li>Enters break period (default 20 seconds)</li>
+                            <li>Generates new fair assignments</li>
+                            <li>Starts next round automatically</li>
+                        </ol>
+                        <p style="margin-top: 10px;">This creates seamless rotation for extended play sessions!</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 6: Manual Assignment -->
+                <div class="step-content" id="step-6">
+                    <div class="step-header">
+                        <h2>✋ Manual Assignment</h2>
+                        <p>Customize court assignments with drag-and-drop</p>
+                    </div>
+
+                    <div class="screenshot">
+                        <div class="screenshot-placeholder">
+                            <h3>Manual Assignment Mode</h3>
+                            <p style="margin-top: 15px;">Drag players between courts and resting area</p>
+                            <div style="display: flex; gap: 20px; justify-content: center; margin-top: 20px;">
+                                <div style="background: rgba(102, 126, 234, 0.2); padding: 15px; border-radius: 8px;">
+                                    <strong>Court 7</strong><br>
+                                    Player A<br>Player B<br>Player C<br>Player D
+                                </div>
+                                <div style="background: rgba(102, 126, 234, 0.2); padding: 15px; border-radius: 8px;">
+                                    <strong>Resting</strong><br>
+                                    Player E<br>Player F
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ When to Use Manual Mode</h4>
+                        <p>Manual assignment is best for:</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Creating specific matchups for training</li>
+                            <li>Adjusting auto-assignments for player requests</li>
+                            <li>Skill-based court distribution</li>
+                            <li>Correcting assignment issues</li>
+                        </ul>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Run Auto Assign First</strong><br>Manual mode requires existing assignments to modify</li>
+                        <li><strong>Click Manual Assign</strong><br>Interface switches to drag-and-drop mode</li>
+                        <li><strong>Drag Players</strong><br>Move players between courts, to/from resting area</li>
+                        <li><strong>Use Auto-fill</strong><br>Click 🎲 Auto-fill to populate remaining empty slots</li>
+                        <li><strong>Confirm Changes</strong><br>Click ✅ Confirm to apply and start timer, or ❌ Cancel to discard</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4>📋 Manual Mode Constraints</h4>
+                        <p><strong>Doubles:</strong> Maximum 4 players per court<br>
+                        <strong>Teams:</strong> Maximum 2 teams per court<br>
+                        <strong>No Duplicates:</strong> Each player can only be in one location</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 7: Reports & Analytics -->
+                <div class="step-content" id="step-7">
+                    <div class="step-header">
+                        <h2>📊 Reports & Analytics</h2>
+                        <p>Generate financial reports and track session costs</p>
+                    </div>
+
+                    <div class="interactive-demo">
+                        <h3>Try It: Cost Calculator</h3>
+                        <div class="demo-controls">
+                            <input type="number" id="demo-court-fee" placeholder="Court Fee ($)" value="60" style="padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; width: 150px;">
+                            <input type="number" id="demo-shuttles" placeholder="Shuttles Used" value="4" style="padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; width: 150px;">
+                            <input type="number" id="demo-other" placeholder="Other Expenses ($)" value="0" style="padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; width: 150px;">
+                            <button class="btn btn-success" onclick="calculateCosts()">Calculate</button>
+                        </div>
+                        <div class="demo-display" id="cost-display">
+                            <p>Enter session costs above and click Calculate</p>
+                        </div>
+                    </div>
+
+                    <ul class="step-list">
+                        <li><strong>Access Reports</strong><br>Click Settings → Generate Report</li>
+                        <li><strong>Select Date</strong><br>Choose the session date to analyze</li>
+                        <li><strong>Enter Costs</strong><br>Court fee, shuttles used, and any other expenses</li>
+                        <li><strong>Manage Player Types</strong><br>Set who is full member vs casual player</li>
+                        <li><strong>Configure Settings</strong><br>Set casual charge type (Fixed or Equal Split)</li>
+                        <li><strong>Review Report</strong><br>See player costs, sessions played, and financial summary</li>
+                        <li><strong>Export Data</strong><br>Print or export to CSV for accounting</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4>💰 Player Cost Types</h4>
+                        <p><strong>Full Members:</strong> Share costs equally after casual charges<br>
+                        <strong>Casual Players:</strong> Pay fixed amount (e.g., $12/session)<br>
+                        <strong>Shuttle Share:</strong> All players split shuttle costs equally</p>
+                    </div>
+
+                    <table class="comparison-table">
+                        <tr>
+                            <th>Charge Type</th>
+                            <th>Description</th>
+                            <th>Best For</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Fixed Charge</strong></td>
+                            <td>Casual players pay fixed amount, full members split remaining</td>
+                            <td>Regular clubs with members and visitors</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Equal Split</strong></td>
+                            <td>All players split total costs equally</td>
+                            <td>Casual groups, one-time events</td>
+                        </tr>
+                    </table>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <!-- Step 8: Best Practices -->
+                <div class="step-content" id="step-8">
+                    <div class="step-header">
+                        <h2>🎓 Best Practices</h2>
+                        <p>Tips for getting the most out of BadminCAB</p>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="icon">📋</div>
+                            <h3>Before Session</h3>
+                            <p>Update player list, configure settings, test one assignment</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">⚡</div>
+                            <h3>During Session</h3>
+                            <p>Use auto-assign, let timer run automatically, track shuttles</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">💾</div>
+                            <h3>After Session</h3>
+                            <p>Generate report immediately, export CSV, backup data</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">🔄</div>
+                            <h3>Maintenance</h3>
+                            <p>Keep player list current, backup bin folder regularly</p>
+                        </div>
+                    </div>
+
+                    <div class="success-box">
+                        <h4>✅ Pro Tips</h4>
+                        <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                            <li><strong>Trust the algorithm</strong> - It ensures fairness automatically</li>
+                            <li><strong>Use pairing wisely</strong> - Great for regular doubles partners</li>
+                            <li><strong>Set player types correctly</strong> - Ensures accurate financial reports</li>
+                            <li><strong>10-15 minute matches</strong> - Optimal duration for rotation</li>
+                            <li><strong>Track shuttles during play</strong> - Don't wait until end of session</li>
+                            <li><strong>Generate reports same day</strong> - While details are fresh</li>
+                            <li><strong>Backup the bin folder</strong> - Contains all your data</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>🎯 Common Workflows</h4>
+                        <p><strong>Quick Start:</strong> Select Players → Auto Assign → Start Timer<br><br>
+                        <strong>Custom Session:</strong> Match Settings → Select Players → Manual Adjust → Confirm<br><br>
+                        <strong>End of Session:</strong> Generate Report → Set Costs → Export CSV → Clear History (optional)</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-primary" onclick="nextStep()">Finish →</button>
+                    </div>
+                </div>
+
+                <!-- Step 9: Complete -->
+                <div class="step-content" id="step-9">
+                    <div class="completion-banner">
+                        <h3>🎉 Congratulations!</h3>
+                        <p>You've completed the BadminCAB interactive demo</p>
+                    </div>
+
+                    <div class="step-header">
+                        <h2>You're Ready to Go! 🚀</h2>
+                        <p>You now know all the essential features of BadminCAB</p>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="icon">✅</div>
+                            <h3>Learned</h3>
+                            <p>License activation, settings, player management, assignments, timer, reports</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">🎯</div>
+                            <h3>Ready For</h3>
+                            <p>Running smooth badminton sessions with fair rotation and accurate reports</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">📚</div>
+                            <h3>Resources</h3>
+                            <p>User guide, in-app help, contact BadmiPorul for support</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">🔑</div>
+                            <h3>Trial Key</h3>
+                            <p>TRIAL-2025-BADMINCAB (30 days, full features)</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>📘 Next Steps</h4>
+                        <ol style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                            <li>Download and launch BadminCAB.exe</li>
+                            <li>Activate your trial or full license</li>
+                            <li>Add your players to Players.csv</li>
+                            <li>Configure match settings for your venue</li>
+                            <li>Run your first session!</li>
+                        </ol>
+                    </div>
+
+                    <div class="success-box">
+                        <h4>🆘 Need Help?</h4>
+                        <p><strong>Contact BadmiPorul for:</strong></p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Technical support and troubleshooting</li>
+                            <li>Full license purchase</li>
+                            <li>Feature requests and customization</li>
+                            <li>Questions about best practices</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Remember:</strong> Provide your Machine ID when contacting support!</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        <button class="btn btn-success" onclick="restartDemo()">🔄 Restart Demo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 10;
+
+        // Timer simulation variables
+        let timerInterval = null;
+        let timerSeconds = 600; // 10 minutes
+        let timerRunning = false;
+
+        function updateProgress() {
+            const progress = (currentStep / (totalSteps - 1)) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showStep(stepNum) {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+
+            // Show current step
+            document.getElementById(`step-${stepNum}`).classList.add('active');
+
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach((item, index) => {
+                item.classList.remove('active');
+                if (index === stepNum) {
+                    item.classList.add('active');
+                }
+                // Mark completed steps
+                if (index < stepNum) {
+                    item.querySelector('.status').textContent = '✓';
+                } else if (index === stepNum) {
+                    item.querySelector('.status').textContent = '▶';
+                } else {
+                    item.querySelector('.status').textContent = '';
+                }
+            });
+
+            // Update progress bar
+            updateProgress();
+
+            // Scroll to top
+            document.querySelector('.main-content').scrollTop = 0;
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function restartDemo() {
+            currentStep = 0;
+            showStep(currentStep);
+        }
+
+        // Navigation item click handlers
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const step = parseInt(this.dataset.step);
+                currentStep = step;
+                showStep(currentStep);
+            });
+        });
+
+        // Interactive demo functions
+        function applySettings() {
+            const mode = document.getElementById('demo-mode').value;
+            const courts = document.getElementById('demo-courts').value;
+            const duration = document.getElementById('demo-duration').value;
+
+            const display = document.getElementById('settings-display');
+            display.innerHTML = `
+                <div style="text-align: left; max-width: 500px;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">✅ Settings Applied</h4>
+                    <p><strong>Play Mode:</strong> ${mode === 'doubles' ? 'Doubles' : 'Teams'} Mode</p>
+                    <p><strong>Courts:</strong> ${courts || 'Not set'}</p>
+                    <p><strong>Match Duration:</strong> ${duration} minutes</p>
+                    <p style="margin-top: 15px; color: #28a745;"><strong>Ready to assign players!</strong></p>
+                </div>
+            `;
+        }
+
+        function simulateAssignment() {
+            const display = document.getElementById('assignment-display');
+            const players = ['Alice', 'Bob', 'Charlie', 'David', 'Eve', 'Frank', 'Grace', 'Henry', 'Ivy', 'Jack'];
+            const shuffled = players.sort(() => Math.random() - 0.5);
+
+            const court1 = shuffled.slice(0, 4);
+            const court2 = shuffled.slice(4, 8);
+            const resting = shuffled.slice(8);
+
+            display.innerHTML = `
+                <div style="text-align: left; max-width: 600px;">
+                    <div style="margin-bottom: 15px;">
+                        <h4 style="color: #667eea;">Court 7</h4>
+                        <p>${court1.join(', ')}</p>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <h4 style="color: #667eea;">Court 9</h4>
+                        <p>${court2.join(', ')}</p>
+                    </div>
+                    <div>
+                        <h4 style="color: #ffc107;">Resting</h4>
+                        <p>${resting.join(', ')}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function clearAssignment() {
+            document.getElementById('assignment-display').innerHTML = '<p>Click "Run Assignment" to see how players are distributed</p>';
+        }
+
+        function startTimer() {
+            if (timerRunning) return;
+            timerRunning = true;
+            
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    alert('⏰ Time\'s Up! Round complete.');
+                    timerSeconds = 600;
+                    updateTimerDisplay();
+                }
+            }, 100); // Faster for demo
+        }
+
+        function pauseTimer() {
+            timerRunning = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 600;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timer-display').querySelector('div').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            const progress = ((600 - timerSeconds) / 600) * 100;
+            document.getElementById('timer-progress').style.width = progress + '%';
+        }
+
+        function calculateCosts() {
+            const courtFee = parseFloat(document.getElementById('demo-court-fee').value) || 0;
+            const shuttles = parseInt(document.getElementById('demo-shuttles').value) || 0;
+            const other = parseFloat(document.getElementById('demo-other').value) || 0;
+
+            const shuttleCost = shuttles * 3; // $3 per shuttle
+            const totalCost = courtFee + shuttleCost + other;
+
+            // Simulate 8 players: 5 full, 3 casual
+            const casualCount = 3;
+            const fullCount = 5;
+            const casualCharge = 12;
+            const casualTotal = casualCount * casualCharge;
+            const fullSplit = (totalCost - casualTotal) / fullCount;
+
+            const display = document.getElementById('cost-display');
+            display.innerHTML = `
+                <div style="text-align: left; max-width: 600px;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">💰 Cost Breakdown</h4>
+                    <p><strong>Court Fee:</strong> ${courtFee.toFixed(2)}</p>
+                    <p><strong>Shuttles:</strong> ${shuttles} × $3.00 = ${shuttleCost.toFixed(2)}</p>
+                    <p><strong>Other Expenses:</strong> ${other.toFixed(2)}</p>
+                    <p style="border-top: 2px solid #dee2e6; padding-top: 10px; margin-top: 10px;"><strong>Total Base Cost:</strong> ${totalCost.toFixed(2)}</p>
+                    <p style="margin-top: 15px;"><strong>Casual Players (${casualCount}):</strong> ${casualCharge.toFixed(2)} each = ${casualTotal.toFixed(2)}</p>
+                    <p><strong>Full Members (${fullCount}):</strong> ${fullSplit.toFixed(2)} each = ${(fullSplit * fullCount).toFixed(2)}</p>
+                    <p style="border-top: 2px solid #28a745; padding-top: 10px; margin-top: 10px; color: #28a745;"><strong>Total Collected:</strong> ${(casualTotal + fullSplit * fullCount).toFixed(2)}</p>
+                </div>
+            `;
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

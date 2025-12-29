@@ -1,0 +1,32 @@
+####################################################################################################################################
+#   Version Date            Prod.Own    Description
+####################################################################################################################################
+#   0.0     09-Jul-2025     S.K.Sami    Basic court assignment, match records history store
+#   0.1     12-Jul-2025     S.K.Sami    Timer pause, start fixed, Player reassignment right after match time completion
+#   0.2     13-Jul-2025     S.K.Sami    Player rest fairness improvement, reset history in csv file
+#   0.3     15-Jul-2025     S.K.Sami    Mac OS version
+#   0.4     16-Jul-2025     S.K.Sami    Change of Court numbers input from number of courts
+#   0.5     17-Jul-2025     S.K.Sami    Matching versions across all files only - no program update
+#   0.6     17-Jul-2025     S.K.Sami    Bux fix on twice calling web browser, match history log
+#   0.7     22-Jul-2025     S.K.Sami    New Shuttle-use counter addition
+#   0.8		22-Jul-2025		S.K.Sami	UI addition - all settings popup in a modal from a settings button click
+#   0.9     23-Jul-2025     S.K.Sami	Player names database and selection introduced, log file open with lock warning
+#   1.0     24-Jul-2025     S.K.Sami	WSGI implementation, Name change to the app
+#   1.1     02-Aug-2025		S.K.Sami	Reassign with new players - bug fix
+#   1.2     03-Aug-2025     S.K.Sami    Manual assignment feature added with drag & drop support
+#   1.3     03-Aug-2025     S.K.Sami    UI Enhancement, bug fix on reassigning courts in auto and on match_history_log
+#	1.4		12-Aug-2025		S.K.Sami	Teams assignment feature implementation with team fairness
+#   1.5     13-Aug-2025     S.K.Sami	Bug fix on teams manual assignment
+#   1.6     19-Aug-2025     S.K.Sami    Added edit functionality for Players and Teams CSV files
+#   1.7     20-Aug-2025     S.K.Sami    Added select all, select none options for players and teams selection
+#	1.8		23-Sep-2025		S.K.Sami	Added JWT-based licensing with time trial functionality
+#	1.9		05-Oct-2025		S.K.Sami	Refined Jwt licensing algorithm
+#	20		07-Oct-2025		S.K.Sami	Prevent trial activation after license expiry	
+#   21      09-Oct-2025     S.K.Sami    Added persisting selections, name change of app
+#	22		12-Oct-2025		S.K.Sami	Fixing license bug, tidy up distro package
+#	23		17-Oct-2025 	S.K.Sami	Added player pairing support for doubles mode
+#   24      05-Nov-2025     S.K.Sami    Added report feature with player type management, cost calculation, settings saving.
+#   25      16-Nov-2025     S.K.Sami    UI Updates in Player selection, Report Module and in Main Menu; Report changes. 
+#	26		15-Dec-2025		S.K.Sami	Added comprehensive accounts management system
+#
+####################################################################################################################################
